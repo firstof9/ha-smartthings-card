@@ -32,7 +32,7 @@ Rules for automatic entity mapping when a user selects a `device_id` in the edit
 ## Combo Devices (One HA Device, Multiple Logical Appliances)
 - Some devices (e.g. LG WashTower-style units bridged through rethink/MQTT) expose two appliances — typically `washer_*` and `dryer_*` — as entities on a single HA device.
 - `_autofillConfig` scopes its entity search pool to the card's own `appliance_type` keyword (see `APPLIANCE_TYPE_KEYWORDS` in `editor.ts`) before applying suffix matchers, dropping candidates that clearly belong to a different appliance type. Devices with no such keyword in their entity IDs (e.g. a Samsung "range" configured as an oven) are unaffected — the scoped pool falls back to the full entity list if scoping would eliminate everything.
-- Appliance-type auto-detection only runs when `appliance_type` is not already set, so switching device on a card where the user already picked a type (e.g. "dryer" for the second card on a combo device) won't get silently clobbered back to whatever the text-based detector matches first.
+- Appliance-type auto-detection preserves an already-chosen `appliance_type` when the selected device exposes entities matching that type's keywords (e.g. picking `"dryer"` on a WashTower combo device), while still auto-detecting when switching to a different appliance device.
 
 ## Testing
 - Add corresponding unit test assertions in `test/editor.test.ts` whenever expanding auto-fill suffix matchers.
