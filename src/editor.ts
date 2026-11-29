@@ -348,30 +348,48 @@ export class ApplianceCardEditor extends LitElement {
     // If no device-specific entities found (e.g. registry not loaded), fall back to all
     const relevantEntities = deviceEntities.length > 0 ? deviceEntities : entities;
 
-    // 1. Detect Appliance Type if not already chosen (e.g. by the user, or by a
-    // caller that already knows which logical appliance this card is for --
-    // see the combo-device note below).
-    if (deviceId && !newConfig.appliance_type) {
-      const allText = relevantEntities.map(id => id + ' ' + (this.hass!.states[id].attributes.friendly_name || '')).join(' ').toLowerCase();
+    const APPLIANCE_TYPE_KEYWORDS: Record<string, string[]> = {
+      refrigerator: ['refrigerator', 'fridge', 'freezer'],
+      cooktop: ['cooktop'],
+      dishwasher: ['dishwasher'],
+      washer: ['washer', 'washing_machine', 'washing machine'],
+      dryer: ['dryer'],
+      microwave: ['microwave'],
+      coffee_maker: ['coffee_maker', 'coffee_machine', 'coffee maker', 'coffee machine'],
+      kettle: ['kettle'],
+      oven: ['oven'],
+    };
+    const matchesKeyword = (text: string, keyword: string) =>
+      new RegExp(`(?:^|[^a-z])${keyword}(?:$|[^a-z])`).test(text);
 
-      if (allText.includes('refrigerator') || allText.includes('fridge') || allText.includes('freezer')) {
-        newConfig.appliance_type = 'refrigerator';
-      } else if (allText.includes('cooktop')) {
-        newConfig.appliance_type = 'cooktop';
-      } else if (allText.includes('dishwasher')) {
-        newConfig.appliance_type = 'dishwasher';
-      } else if (allText.includes('washer') || allText.includes('washing_machine') || allText.includes('washing machine')) {
-        newConfig.appliance_type = 'washer';
-      } else if (allText.includes('dryer')) {
-        newConfig.appliance_type = 'dryer';
-      } else if (allText.includes('microwave')) {
-        newConfig.appliance_type = 'microwave';
-      } else if (allText.includes('coffee machine') || allText.includes('coffee_maker') || allText.includes('coffee maker')) {
-        newConfig.appliance_type = 'coffee_maker';
-      } else if (allText.includes('kettle')) {
-        newConfig.appliance_type = 'kettle';
-      } else if (allText.includes('oven')) {
-        newConfig.appliance_type = 'oven';
+    // 1. Detect Appliance Type when not set, or when the selected device does not
+    // contain entities matching the currently chosen appliance_type (preserving
+    // user selection on combo devices like WashTower that expose both washer and dryer).
+    if (deviceId) {
+      const allText = relevantEntities.map(id => id + ' ' + (this.hass!.states[id].attributes.friendly_name || '')).join(' ').toLowerCase();
+      const currentKeywords = newConfig.appliance_type ? (APPLIANCE_TYPE_KEYWORDS[newConfig.appliance_type] || []) : [];
+      const deviceMatchesCurrentType = currentKeywords.some((w) => matchesKeyword(allText, w));
+
+      if (!newConfig.appliance_type || !deviceMatchesCurrentType) {
+        if (allText.includes('refrigerator') || allText.includes('fridge') || allText.includes('freezer')) {
+          newConfig.appliance_type = 'refrigerator';
+        } else if (allText.includes('cooktop')) {
+          newConfig.appliance_type = 'cooktop';
+        } else if (allText.includes('dishwasher')) {
+          newConfig.appliance_type = 'dishwasher';
+        } else if (allText.includes('washer') || allText.includes('washing_machine') || allText.includes('washing machine')) {
+          newConfig.appliance_type = 'washer';
+        } else if (allText.includes('dryer')) {
+          newConfig.appliance_type = 'dryer';
+        } else if (allText.includes('microwave')) {
+          newConfig.appliance_type = 'microwave';
+        } else if (allText.includes('coffee machine') || allText.includes('coffee_maker') || allText.includes('coffee maker')) {
+          newConfig.appliance_type = 'coffee_maker';
+        } else if (allText.includes('kettle')) {
+          newConfig.appliance_type = 'kettle';
+        } else if (allText.includes('oven')) {
+          newConfig.appliance_type = 'oven';
+        }
       }
     }
 
@@ -402,24 +420,14 @@ export class ApplianceCardEditor extends LitElement {
     // dryer's state/time entities (and vice versa). Devices that don't carry
     // any of these keywords in their entity IDs (e.g. a Samsung "range" that
     // is configured as an oven) are unaffected.
-    const APPLIANCE_TYPE_KEYWORDS: Record<string, string[]> = {
-      refrigerator: ['refrigerator', 'fridge', 'freezer'],
-      cooktop: ['cooktop'],
-      dishwasher: ['dishwasher'],
-      washer: ['washer'],
-      dryer: ['dryer'],
-      microwave: ['microwave'],
-      kettle: ['kettle'],
-      oven: ['oven'],
-    };
     const ownKeywords = APPLIANCE_TYPE_KEYWORDS[type] || [];
     const otherKeywords = Object.entries(APPLIANCE_TYPE_KEYWORDS)
       .filter(([t]) => t !== type)
       .flatMap(([, words]) => words);
     const scopedEntities = relevantEntities.filter((id) => {
       const lower = id.toLowerCase();
-      if (ownKeywords.some((w) => lower.includes(w))) return true;
-      return !otherKeywords.some((w) => lower.includes(w));
+      if (ownKeywords.some((w) => matchesKeyword(lower, w))) return true;
+      return !otherKeywords.some((w) => matchesKeyword(lower, w));
     });
     const searchPool = scopedEntities.length > 0 ? scopedEntities : relevantEntities;
 

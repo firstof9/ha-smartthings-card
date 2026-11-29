@@ -660,23 +660,24 @@ describe('ApplianceCardEditor with LocalThings', () => {
     expect(dryerAutofilled.power_entity).toBe('switch.lg_washtower_dryer_power');
   });
 
-  it('should not override an already-chosen appliance_type when the device changes', () => {
+  it('should not override an already-chosen appliance_type when the combo device matches that type', () => {
     const editor = document.createElement('smartthings-card-editor') as ApplianceCardEditor;
     editor.hass = {
       ...mockHass,
       entities: {
         'switch.lg_washtower_washer_power': { device_id: 'dev_washtower' },
         'sensor.lg_washtower_washer_state': { device_id: 'dev_washtower' },
+        'switch.lg_washtower_dryer_power': { device_id: 'dev_washtower' },
+        'sensor.lg_washtower_dryer_state': { device_id: 'dev_washtower' },
       },
       states: {
         'switch.lg_washtower_washer_power': { state: 'ON', attributes: { friendly_name: 'Washer power' } },
         'sensor.lg_washtower_washer_state': { state: 'RUNNING', attributes: { friendly_name: 'Washer state' } },
+        'switch.lg_washtower_dryer_power': { state: 'OFF', attributes: { friendly_name: 'Dryer power' } },
+        'sensor.lg_washtower_dryer_state': { state: 'POWEROFF', attributes: { friendly_name: 'Dryer state' } },
       },
     } as any;
 
-    // Simulate the user having already picked "dryer" for this card before
-    // (re-)selecting the device -- the text-based detector would otherwise
-    // match "washer" first and clobber that choice.
     const autofilled = (editor as any)._autofillConfig({
       type: 'custom:appliance-card',
       device_id: 'dev_washtower',
@@ -684,6 +685,29 @@ describe('ApplianceCardEditor with LocalThings', () => {
     });
 
     expect(autofilled.appliance_type).toBe('dryer');
+  });
+
+  it('should still auto-detect appliance_type when switching to a different appliance device', () => {
+    const editor = document.createElement('smartthings-card-editor') as ApplianceCardEditor;
+    editor.hass = {
+      ...mockHass,
+      entities: {
+        'sensor.kitchen_refrigerator_fridge_temp': { device_id: 'dev_fridge' },
+        'sensor.kitchen_refrigerator_freezer_temp': { device_id: 'dev_fridge' },
+      },
+      states: {
+        'sensor.kitchen_refrigerator_fridge_temp': { state: '37', attributes: { friendly_name: 'Refrigerator Fridge Temp' } },
+        'sensor.kitchen_refrigerator_freezer_temp': { state: '0', attributes: { friendly_name: 'Refrigerator Freezer Temp' } },
+      },
+    } as any;
+
+    const autofilled = (editor as any)._autofillConfig({
+      type: 'custom:appliance-card',
+      device_id: 'dev_fridge',
+      appliance_type: 'washer',
+    });
+
+    expect(autofilled.appliance_type).toBe('refrigerator');
   });
 });
 
