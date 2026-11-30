@@ -345,7 +345,7 @@
   <main>
     <div class="hero">
       <h1>Appliance Status Card for Home Assistant</h1>
-      <p>Track and control washers, dryers, dishwashers, refrigerators, microwaves, ovens, cooktops, kettles, and coffee makers with a glassmorphic UI, live countdowns, and automatic entity discovery.</p>
+      <p>Track and control washers, dryers, dishwashers, refrigerators, microwaves, ovens, cooktops, kettles, coffee makers, and custom appliances with a glassmorphic UI, live countdowns/elapsed timers, and automatic entity discovery.</p>
       <div class="hero-actions">
         <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=firstof9&repository=ha-appliance-status-card&category=plugin" target="_blank" rel="noopener">
           <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in Home Assistant Marketplace" />
@@ -774,6 +774,61 @@
             'sensor.coffee_blocking_alarms': { state: 'H2O SUPPLY', attributes: {} }
           }
         }
+      },
+      {
+        id: 'custom',
+        label: 'Custom (Freeze Dryer)',
+        config: {
+          type: 'custom:appliance-card',
+          appliance_type: 'custom',
+          job_state_entity: 'sensor.freeze_dryer_state_code',
+          time_entity: 'sensor.freeze_dryer_batch_elapsed',
+          time_mode: 'elapsed',
+          stage_progress_entity: 'sensor.freeze_dryer_phase_progress',
+          stages: [
+            { key: 'prep', label: 'Prep', icon: 'mdi:timer-sand' },
+            { key: 'freeze', label: 'Freeze', icon: 'mdi:snowflake' },
+            { key: 'dry', label: 'Dry', icon: 'mdi:heat-wave' },
+            { key: 'final_dry', label: 'Final dry', icon: 'mdi:fire' },
+            { key: 'complete', label: 'Complete', icon: 'mdi:check-bold' }
+          ],
+          stage_map: {
+            '2': 'prep',
+            '17': 'prep',
+            '4': 'freeze',
+            '5': 'dry',
+            '6': 'final_dry',
+            '44': 'final_dry',
+            '7': 'complete'
+          }
+        },
+        states: {
+          'Dry (68%)': {
+            'sensor.freeze_dryer_state_code': { state: '5', attributes: {} },
+            'sensor.freeze_dryer_batch_elapsed': { state: '12.5', attributes: { unit_of_measurement: 'h' } },
+            'sensor.freeze_dryer_phase_progress': { state: '68', attributes: { unit_of_measurement: '%' } }
+          },
+          Freeze: {
+            'sensor.freeze_dryer_state_code': { state: '4', attributes: {} },
+            'sensor.freeze_dryer_batch_elapsed': { state: '3.25', attributes: { unit_of_measurement: 'h' } },
+            'sensor.freeze_dryer_phase_progress': { state: '45', attributes: { unit_of_measurement: '%' } }
+          },
+          'Final Dry': {
+            'sensor.freeze_dryer_state_code': { state: '6', attributes: {} },
+            'sensor.freeze_dryer_batch_elapsed': { state: '26.75', attributes: { unit_of_measurement: 'h' } },
+            'sensor.freeze_dryer_phase_progress': { state: '82', attributes: { unit_of_measurement: '%' } }
+          },
+          Complete: {
+            'sensor.freeze_dryer_state_code': { state: '7', attributes: {} },
+            'sensor.freeze_dryer_batch_elapsed': { state: '31.0', attributes: { unit_of_measurement: 'h' } },
+            'sensor.freeze_dryer_phase_progress': { state: '100', attributes: { unit_of_measurement: '%' } }
+          },
+          Offline: {
+            'sensor.freeze_dryer_state_code': { state: 'unavailable', attributes: {} },
+            'sensor.freeze_dryer_batch_elapsed': { state: 'unavailable', attributes: {} },
+            'sensor.freeze_dryer_phase_progress': { state: 'unavailable', attributes: {} }
+          }
+        }
       }
     ];
 
@@ -781,7 +836,15 @@
       const pad = ' '.repeat(indent);
       return Object.entries(obj).map(([k, v]) => {
         if (Array.isArray(v)) {
-          return `${pad}${k}:\n` + v.map(item => `${pad}  - ${item}`).join('\n');
+          return `${pad}${k}:\n` + v.map(item => {
+            if (item && typeof item === 'object') {
+              const entries = Object.entries(item);
+              const first = `${pad}  - ${entries[0][0]}: ${entries[0][1]}`;
+              const rest = entries.slice(1).map(([ik, iv]) => `${pad}    ${ik}: ${iv}`);
+              return [first, ...rest].join('\n');
+            }
+            return `${pad}  - ${item}`;
+          }).join('\n');
         }
         if (v && typeof v === 'object') {
           return `${pad}${k}:\n` + toYaml(v, indent + 2);
