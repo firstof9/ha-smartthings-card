@@ -1,9 +1,14 @@
 import { ASSETS } from './assets';
 
 /**
- * Formats a timestamp, numeric duration, or duration string into a countdown string HH:MM:SS
+ * Formats a timestamp, numeric duration, or duration string into a countdown or elapsed string HH:MM:SS
  */
-export function formatCountdown(timeVal: string | number, currentTime: number, unit?: string): string {
+export function formatCountdown(
+  timeVal: string | number,
+  currentTime: number,
+  unit?: string,
+  mode: 'countdown' | 'elapsed' = 'countdown'
+): string {
   if (timeVal === undefined || timeVal === null) return '--:--:--';
   const str = String(timeVal).trim();
   if (!str || ['unavailable', 'unknown', 'none', 'null'].includes(str.toLowerCase())) return '--:--:--';
@@ -61,7 +66,7 @@ export function formatCountdown(timeVal: string | number, currentTime: number, u
     return '--:--:--';
   }
 
-  const diff = targetTime - currentTime;
+  const diff = mode === 'elapsed' ? currentTime - targetTime : targetTime - currentTime;
   if (diff <= 0) {
     return '00:00:00';
   }

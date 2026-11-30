@@ -24,9 +24,15 @@ export interface HomeAssistant {
   callService(domain: string, service: string, data?: Record<string, any>): Promise<void>;
 }
 
+export interface CustomStageConfig {
+  key: string;
+  label?: string;
+  icon: string;
+}
+
 export interface ApplianceCardConfig {
   type: string;
-  appliance_type: 'microwave' | 'oven' | 'dishwasher' | 'washer' | 'dryer' | 'refrigerator' | 'cooktop' | 'kettle' | 'coffee_maker';
+  appliance_type: 'microwave' | 'oven' | 'dishwasher' | 'washer' | 'dryer' | 'refrigerator' | 'cooktop' | 'kettle' | 'coffee_maker' | 'custom';
   device_id?: string;
   power_entity?: string;
   power_template?: string;
@@ -72,6 +78,10 @@ export interface ApplianceCardConfig {
   sabbath_mode_entity?: string;
   stage_map?: Record<string, string>;
   mode_map?: Record<string, string>;
+  stages?: CustomStageConfig[];
+  stage_progress_entity?: string;
+  stage_progress_template?: string;
+  time_mode?: 'countdown' | 'elapsed';
   appliance_image?: string;
   background_color?: string;
   state_images?: Record<string, string>;

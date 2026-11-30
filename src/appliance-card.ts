@@ -23,6 +23,7 @@ export class ApplianceCard extends LitElement {
   @state() private _currentTime = new Date().getTime();
   @state() private _templateResults: Record<string, string> = {};
   private _templateUnsub: Record<string, () => Promise<void>> = {};
+  private _subscribedTemplates: Record<string, string> = {};
   private _timer?: number;
 
   public static getConfigElement() {
@@ -107,6 +108,7 @@ export class ApplianceCard extends LitElement {
       'power_template',
       'temperature_template',
       'alarm_code_template',
+      'stage_progress_template',
     ];
 
     for (const key of templateKeys) {
@@ -119,13 +121,26 @@ export class ApplianceCard extends LitElement {
             // ignore
           }
           delete this._templateUnsub[key];
+          delete this._subscribedTemplates[key];
           delete this._templateResults[key];
         }
         continue;
       }
 
       // If already subscribed to the exact same template, skip
-      if (this._templateUnsub[key]) continue;
+      if (this._templateUnsub[key] && this._subscribedTemplates[key] === templateStr) continue;
+
+      // Unsubscribe stale template if the template string changed
+      if (this._templateUnsub[key]) {
+        try {
+          await this._templateUnsub[key]();
+        } catch {
+          // ignore
+        }
+        delete this._templateUnsub[key];
+        delete this._subscribedTemplates[key];
+        delete this._templateResults[key];
+      }
 
       try {
         const unsub = await this.hass.connection.subscribeMessage<any>(
@@ -142,6 +157,7 @@ export class ApplianceCard extends LitElement {
           }
         );
         this._templateUnsub[key] = unsub;
+        this._subscribedTemplates[key] = templateStr;
       } catch (err) {
         console.warn(`appliance-card: Error subscribing to ${key}:`, err);
       }
@@ -157,6 +173,7 @@ export class ApplianceCard extends LitElement {
       }
     }
     this._templateUnsub = {};
+    this._subscribedTemplates = {};
   }
 
   protected override shouldUpdate(changedProps: PropertyValues): boolean {
@@ -231,7 +248,80 @@ export class ApplianceCard extends LitElement {
   }
 
   private _formatCountdown(timeStr: string, unit?: string): string {
-    return formatCountdown(timeStr, this._currentTime, unit);
+    return formatCountdown(timeStr, this._currentTime, unit, this.config.time_mode || 'countdown');
+  }
+
+  private _isAllEntitiesUnavailable(): boolean {
+    if (!this.config || !this.hass) return false;
+
+    const entityKeys: (keyof ApplianceCardConfig)[] = [
+      'power_entity',
+      'mode_entity',
+      'job_state_entity',
+      'machine_state_entity',
+      'time_entity',
+      'temperature_entity',
+      'target_temperature_entity',
+      'door_entity',
+      'wifi_entity',
+      'lock_entity',
+      'alarm_code_entity',
+      'fan_entity',
+      'light_entity',
+      'stage_progress_entity',
+      'breville_status_entity',
+    ];
+
+    const entityIds: string[] = [];
+    for (const key of entityKeys) {
+      const val = this.config[key];
+      if (typeof val === 'string' && val.trim()) {
+        entityIds.push(val);
+      }
+    }
+    if (Array.isArray(this.config.door_entities)) {
+      for (const id of this.config.door_entities) {
+        if (typeof id === 'string' && id.trim()) {
+          entityIds.push(id);
+        }
+      }
+    }
+
+    const templateKeys: (keyof ApplianceCardConfig)[] = [
+      'power_template',
+      'mode_template',
+      'job_state_template',
+      'machine_state_template',
+      'time_template',
+      'temperature_template',
+      'alarm_code_template',
+      'stage_progress_template',
+    ];
+
+    const templateVals: string[] = [];
+    for (const key of templateKeys) {
+      if (this.config[key]) {
+        // Defer the offline decision until all configured templates resolve so a
+        // not-yet-resolved template is never mistaken for an unavailable source.
+        if (this._templateResults[key] === undefined) {
+          return false;
+        }
+        templateVals.push(String(this._templateResults[key]).trim().toLowerCase());
+      }
+    }
+
+    const totalConfigured = entityIds.length + templateVals.length;
+    if (totalConfigured === 0) return false;
+
+    const unavailableStates = new Set(['unavailable', 'unknown']);
+    const allEntitiesUnavailable = entityIds.every((id) => {
+      const stateObj = this.hass.states[id];
+      if (!stateObj) return true;
+      return unavailableStates.has(String(stateObj.state).trim().toLowerCase());
+    });
+    const allTemplatesUnavailable = templateVals.every((val) => !val || unavailableStates.has(val));
+
+    return allEntitiesUnavailable && allTemplatesUnavailable;
   }
 
   protected override render(): TemplateResult | void {
@@ -301,8 +391,10 @@ export class ApplianceCard extends LitElement {
       : null;
     const tempUnit = tempStateObj?.attributes.unit_of_measurement || '°C';
 
-    const applianceImg = this.config.appliance_image || this._getAsset(this.config.appliance_type, 'appliance.png');
+    const applianceImg = this.config.appliance_image ||
+      (this.config.appliance_type === 'custom' ? '' : this._getAsset(this.config.appliance_type, 'appliance.png'));
     const bgColor = this.config.background_color || '#3d3d3d';
+    const isOffline = this._isAllEntitiesUnavailable();
 
     if (this.config.appliance_type === 'refrigerator') {
       return this._renderRefrigerator();
@@ -417,15 +509,17 @@ export class ApplianceCard extends LitElement {
 
     return html`
       <ha-card>
-        <div class="container ${this.config.appliance_type}">
+        <div class="container ${this.config.appliance_type}${isOffline ? ' offline' : ''}">
           <div class="bg-layer" style="--bg-color-primary: ${bgColor}"></div>
-          <img class="appliance-img" src="${applianceImg}" 
-            @error=${(e: any) => e.target.style.display = 'none'} />
+          ${applianceImg
+            ? html`<img class="appliance-img" src="${applianceImg}" 
+                @error=${(e: any) => e.target.style.display = 'none'} />`
+            : ''}
 
           ${this._renderJobStates(activeMode)}
 
           <div class="right-panel">
-            ${tempValue 
+            ${tempValue && !isOffline
               ? html`
                   <div class="temp-row">
                     <div class="temp-bg">888</div>
@@ -438,12 +532,17 @@ export class ApplianceCard extends LitElement {
               : ''}
             <div class="timer-section">
               ${this._renderSecondaryIcons()}
-              ${(this.config.appliance_type === 'coffee_maker' || this.config.appliance_type === 'kettle') && !this.config.time_entity && !this.config.time_template
-                ? ''
-                : html`<div class="timer-row">
-                    <div class="time-bg">88:88:88</div>
-                    <div class="time-fg">${timeState}</div>
-                  </div>`}
+              ${isOffline
+                ? html`<div class="offline-indicator" role="status">
+                    <ha-icon icon="mdi:lan-disconnect"></ha-icon>
+                    <span>Offline</span>
+                  </div>`
+                : (this.config.appliance_type === 'coffee_maker' || this.config.appliance_type === 'kettle' || this.config.appliance_type === 'custom') && !this.config.time_entity && !this.config.time_template
+                  ? ''
+                  : html`<div class="timer-row">
+                      <div class="time-bg">88:88:88</div>
+                      <div class="time-fg">${timeState}</div>
+                    </div>`}
             </div>
             ${this.config.appliance_type === 'microwave' ? this._renderMicrowaveControls() : ''}
           </div>
@@ -633,6 +732,58 @@ export class ApplianceCard extends LitElement {
 
   private _renderJobStates(activeMode: string): TemplateResult | void {
     const appliance = this.config.appliance_type;
+
+    if (this.config.stages && this.config.stages.length > 0) {
+      const currentMode = activeMode.toLowerCase();
+      const isIdle = ['none', 'off', 'unknown', 'unavailable', 'idle', 'standby'].includes(currentMode);
+      const activeIndex = isIdle
+        ? -1
+        : this.config.stages.findIndex((s) => s.key.toLowerCase() === currentMode);
+
+      const rawProgress = this._templateResults['stage_progress_template'] !== undefined
+        ? this._templateResults['stage_progress_template']
+        : this.config.stage_progress_entity
+          ? this.hass.states[this.config.stage_progress_entity]?.state
+          : undefined;
+      const parsedProgress = rawProgress !== undefined && rawProgress !== null && rawProgress !== ''
+        ? parseFloat(String(rawProgress))
+        : NaN;
+      const stageProgress = !isNaN(parsedProgress) ? Math.max(0, Math.min(100, Math.round(parsedProgress))) : null;
+
+      return html`
+        <div class="job-states custom-stages">
+          ${this.config.stages.map((stage, idx) => {
+            const isDone = activeIndex >= 0 && idx < activeIndex;
+            const isActive = activeIndex >= 0 && idx === activeIndex;
+            const stateClass = isActive ? 'active' : isDone ? 'done' : 'pending';
+            return html`
+              <div
+                class="custom-stage-step ${stateClass}"
+                aria-current=${isActive ? 'step' : 'false'}
+              >
+                <div class="custom-stage-icon">
+                  <ha-icon icon="${stage.icon}"></ha-icon>
+                </div>
+                ${stage.label ? html`<div class="custom-stage-label">${stage.label}</div>` : ''}
+                ${isActive && stageProgress !== null
+                  ? html`
+                      <div
+                        class="custom-stage-progress"
+                        role="progressbar"
+                        aria-valuenow="${stageProgress}"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      >
+                        <div class="custom-stage-progress-fill" style="width: ${stageProgress}%"></div>
+                      </div>
+                    `
+                  : ''}
+              </div>
+            `;
+          })}
+        </div>
+      `;
+    }
 
     interface Stage {
       name: string;

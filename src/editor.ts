@@ -258,6 +258,25 @@ export class ApplianceCardEditor extends LitElement {
     const footerSchema = [
       { name: 'appliance_image', label: 'Appliance Image Path (Optional)', selector: { text: {} } },
       { name: 'background_color', label: 'Background Color (Optional)', selector: { color_rgb: {} } },
+      {
+        name: 'time_mode',
+        label: 'Time Display Mode (Optional)',
+        selector: {
+          select: {
+            mode: 'dropdown',
+            options: [
+              { value: 'countdown', label: 'Countdown (Time Remaining)' },
+              { value: 'elapsed', label: 'Elapsed (Count Up)' },
+            ],
+          },
+        },
+      },
+      {
+        name: 'stage_progress_entity',
+        label: 'Stage Progress Entity % (Optional)',
+        selector: getEntitySelector(['sensor', 'number']),
+      },
+      { name: 'stages', label: 'Custom Stages (Optional List: [{ key, label, icon }])', selector: { object: {} } },
       { name: 'stage_map', label: 'Custom Stage Mappings (Optional Object: { "sensor_state": "card_stage" })', selector: { object: {} } },
       { name: 'mode_map', label: 'Custom Mode Mappings (Optional Object: { "sensor_state": "card_mode" })', selector: { object: {} } },
       { name: 'time_template', label: 'Time Jinja Template (Optional)', selector: { template: {} } },
@@ -266,6 +285,7 @@ export class ApplianceCardEditor extends LitElement {
       { name: 'temperature_template', label: 'Temperature Jinja Template (Optional)', selector: { template: {} } },
       { name: 'power_template', label: 'Power Jinja Template (Optional)', selector: { template: {} } },
       { name: 'alarm_code_template', label: 'Alarm Code Jinja Template (Optional)', selector: { template: {} } },
+      { name: 'stage_progress_template', label: 'Stage Progress Jinja Template (Optional)', selector: { template: {} } },
     ];
 
     let finalSchema: any[] = [...baseSchema];

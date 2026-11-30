@@ -1127,4 +1127,105 @@ export const styles = css`
   .coffee_maker .job-icon-container.active .job-label {
     color: var(--accent-color, #ff9800);
   }
+
+  /* Custom stages timeline */
+  .job-states.custom-stages {
+    position: absolute;
+    left: 28%;
+    right: 4%;
+    top: 12%;
+    height: 46%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+    z-index: 3;
+    pointer-events: auto;
+  }
+
+  .custom-stage-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 3px;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .custom-stage-step.done {
+    color: var(--success-color, #4caf50);
+    opacity: 0.9;
+  }
+
+  .custom-stage-step.active {
+    color: var(--accent-color, #ff9800);
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(255, 152, 0, 0.45));
+  }
+
+  .custom-stage-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .custom-stage-icon ha-icon {
+    --mdc-icon-size: clamp(18px, 4.5vw, 26px);
+  }
+
+  .custom-stage-label {
+    font-size: clamp(9px, 2vw, 11px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    color: inherit;
+  }
+
+  .custom-stage-progress {
+    width: 80%;
+    max-width: 56px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .custom-stage-progress-fill {
+    height: 100%;
+    background: var(--accent-color, #ff9800);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* Offline / unavailable indicator */
+  .container.offline .bg-layer {
+    filter: grayscale(0.6) brightness(0.75);
+  }
+
+  .offline-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--error-color, #ef5350);
+    font-size: clamp(12px, 3vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(239, 83, 80, 0.14);
+    border: 1px solid rgba(239, 83, 80, 0.35);
+  }
+
+  .offline-indicator ha-icon {
+    --mdc-icon-size: 18px;
+  }
 `;

@@ -89,3 +89,21 @@ describe('getAsset', () => {
     expect(result).toBe('/local/community/ha-appliance-status-card/images/unknown/missing.png');
   });
 });
+
+describe('formatCountdown elapsed mode', () => {
+  it('should count up from a past ISO timestamp in elapsed mode', () => {
+    const start = '2026-05-12T10:00:00Z';
+    const now = new Date('2026-05-12T12:34:56Z').getTime();
+    expect(formatCountdown(start, now, undefined, 'elapsed')).toBe('02:34:56');
+  });
+
+  it('should clamp to 00:00:00 for a future ISO timestamp in elapsed mode', () => {
+    const future = '2026-05-12T15:00:00Z';
+    const now = new Date('2026-05-12T12:00:00Z').getTime();
+    expect(formatCountdown(future, now, undefined, 'elapsed')).toBe('00:00:00');
+  });
+
+  it('should support durations longer than 24 hours', () => {
+    expect(formatCountdown('36.5', 0, 'h', 'elapsed')).toBe('36:30:00');
+  });
+});
