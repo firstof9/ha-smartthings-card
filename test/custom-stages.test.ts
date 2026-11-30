@@ -152,4 +152,25 @@ describe('Custom stages, custom appliance type, elapsed time, and offline state'
     expect(card.shadowRoot?.querySelector('.timer-row')).toBeNull();
     expect(card.shadowRoot?.querySelector('.container')?.classList.contains('offline')).toBe(true);
   });
+
+  it('defers offline indicator while a configured template has not yet resolved', async () => {
+    const config: ApplianceCardConfig = {
+      type: 'custom:appliance-card',
+      appliance_type: 'custom',
+      job_state_entity: 'sensor.freeze_dryer_state_code',
+      power_template: "{{ 'on' }}",
+      stages: FREEZE_DRYER_STAGES,
+    };
+
+    card.setConfig(config);
+    card.hass = {
+      states: {
+        'sensor.freeze_dryer_state_code': makeEntity('sensor.freeze_dryer_state_code', 'unavailable'),
+      },
+      callService: async () => {},
+    } as HomeAssistant;
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector('.offline-indicator')).toBeNull();
+  });
 });

@@ -23,6 +23,7 @@ export class ApplianceCard extends LitElement {
   @state() private _currentTime = new Date().getTime();
   @state() private _templateResults: Record<string, string> = {};
   private _templateUnsub: Record<string, () => Promise<void>> = {};
+  private _subscribedTemplates: Record<string, string> = {};
   private _timer?: number;
 
   public static getConfigElement() {
@@ -120,13 +121,26 @@ export class ApplianceCard extends LitElement {
             // ignore
           }
           delete this._templateUnsub[key];
+          delete this._subscribedTemplates[key];
           delete this._templateResults[key];
         }
         continue;
       }
 
       // If already subscribed to the exact same template, skip
-      if (this._templateUnsub[key]) continue;
+      if (this._templateUnsub[key] && this._subscribedTemplates[key] === templateStr) continue;
+
+      // Unsubscribe stale template if the template string changed
+      if (this._templateUnsub[key]) {
+        try {
+          await this._templateUnsub[key]();
+        } catch {
+          // ignore
+        }
+        delete this._templateUnsub[key];
+        delete this._subscribedTemplates[key];
+        delete this._templateResults[key];
+      }
 
       try {
         const unsub = await this.hass.connection.subscribeMessage<any>(
@@ -143,6 +157,7 @@ export class ApplianceCard extends LitElement {
           }
         );
         this._templateUnsub[key] = unsub;
+        this._subscribedTemplates[key] = templateStr;
       } catch (err) {
         console.warn(`appliance-card: Error subscribing to ${key}:`, err);
       }
@@ -158,6 +173,7 @@ export class ApplianceCard extends LitElement {
       }
     }
     this._templateUnsub = {};
+    this._subscribedTemplates = {};
   }
 
   protected override shouldUpdate(changedProps: PropertyValues): boolean {
@@ -284,7 +300,12 @@ export class ApplianceCard extends LitElement {
 
     const templateVals: string[] = [];
     for (const key of templateKeys) {
-      if (this.config[key] && this._templateResults[key] !== undefined) {
+      if (this.config[key]) {
+        // Defer the offline decision until all configured templates resolve so a
+        // not-yet-resolved template is never mistaken for an unavailable source.
+        if (this._templateResults[key] === undefined) {
+          return false;
+        }
         templateVals.push(String(this._templateResults[key]).trim().toLowerCase());
       }
     }
