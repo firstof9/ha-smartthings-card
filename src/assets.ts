@@ -30,6 +30,7 @@ import dryer_lock_on_png from '../images/dryer/lock-on.png';
 import dryer_lock_png from '../images/dryer/lock.png';
 import dryer_wifi_on_png from '../images/dryer/wifi-on.png';
 import dryer_wifi_png from '../images/dryer/wifi.png';
+import freeze_dryer_appliance_png from '../images/freeze_dryer/appliance.png';
 import kettle_appliance_png from '../images/kettle/appliance.png';
 import kettle_boil_png from '../images/kettle/boil.png';
 import kettle_coffee_png from '../images/kettle/coffee.png';
@@ -132,6 +133,11 @@ export const ASSETS: Record<string, Record<string, string>> = {
     'lock.png': dryer_lock_png,
     'wifi-on.png': dryer_wifi_on_png,
     'wifi.png': dryer_wifi_png,
+  },
+  'freeze_dryer': {
+    'appliance.png': freeze_dryer_appliance_png,
+  },
+  'general': {
   },
   'kettle': {
     'appliance.png': kettle_appliance_png,
