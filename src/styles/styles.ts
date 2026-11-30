@@ -1217,19 +1217,25 @@ export const styles = css`
   .offline-indicator {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 8px;
     color: var(--error-color, #ef5350);
-    font-size: clamp(12px, 3vw, 15px);
+    font-size: clamp(28px, 6vw, 38px);
     font-weight: 700;
-    letter-spacing: 0.5px;
+    line-height: 1;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: rgba(239, 83, 80, 0.14);
+    white-space: nowrap;
+    min-height: clamp(40px, 8vw, 50px);
+    padding: 4px 12px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
     border: 1px solid rgba(239, 83, 80, 0.35);
+    box-sizing: border-box;
   }
 
   .offline-indicator ha-icon {
-    --mdc-icon-size: 18px;
+    --mdc-icon-size: clamp(26px, 5.5vw, 34px);
   }
 `;
