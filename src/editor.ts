@@ -1,6 +1,7 @@
 import { LitElement, html, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, ApplianceCardConfig, SmartthingsCardConfig } from './types';
+import { localize } from './localize/localize';
 
 @customElement('appliance-card-editor')
 export class ApplianceCardEditor extends LitElement {
@@ -53,10 +54,12 @@ export class ApplianceCardEditor extends LitElement {
       return { entity: entitySelectorConfig };
     };
 
+    const t = (key: string) => localize(`editor.${key}`, this.hass);
+
     const baseSchema = [
       {
         name: 'device_id',
-        label: 'Appliance Device',
+        label: t('device_id'),
         selector: {
           device: {
             filter: integrations.map((integration) => ({ integration })),
@@ -65,12 +68,12 @@ export class ApplianceCardEditor extends LitElement {
       },
       {
         name: 'power_entity',
-        label: 'Power Entity (Optional)',
+        label: t('power_entity'),
         selector: getEntitySelector(['switch', 'binary_sensor']),
       },
       {
         name: 'machine_state_entity',
-        label: 'Machine State Entity (Optional)',
+        label: t('machine_state_entity'),
         selector: getEntitySelector(['sensor', 'select', 'binary_sensor']),
       },
     ];
@@ -78,17 +81,17 @@ export class ApplianceCardEditor extends LitElement {
     const secondaryIconsSchema = [
       {
         name: 'wifi_entity',
-        label: 'WiFi Status Entity (Optional)',
+        label: t('wifi_entity'),
         selector: getEntitySelector(['binary_sensor', 'switch', 'sensor']),
       },
       {
         name: 'lock_entity',
-        label: 'Child Lock Entity (Optional)',
+        label: t('lock_entity'),
         selector: getEntitySelector(['binary_sensor', 'switch']),
       },
       {
         name: 'alarm_code_entity',
-        label: 'Alarm Code Entity (Optional)',
+        label: t('alarm_code_entity'),
         selector: getEntitySelector(['sensor', 'select']),
       },
     ];
@@ -96,61 +99,61 @@ export class ApplianceCardEditor extends LitElement {
     const refrigeratorSchema = [
       {
         name: 'fridge_temp_entity',
-        label: 'Fridge Temperature Entity (Optional)',
+        label: t('fridge_temp_entity'),
         selector: getEntitySelector(['sensor', 'number', 'select']),
       },
       {
         name: 'freezer_temp_entity',
-        label: 'Freezer Temperature Entity (Optional)',
+        label: t('freezer_temp_entity'),
         selector: getEntitySelector(['sensor', 'number', 'select']),
       },
       {
         name: 'door_entities',
-        label: 'Door Sensors (Optional)',
+        label: t('door_entities'),
         selector: getEntitySelector('binary_sensor', true),
       },
       {
         name: 'ice_maker_entity',
-        label: 'Ice Maker Entity (Optional)',
+        label: t('ice_maker_entity'),
         selector: getEntitySelector(['switch', 'input_boolean']),
       },
       {
         name: 'filter_status_entity',
-        label: 'Water Filter Usage Entity (Optional)',
+        label: t('filter_status_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'filter_reset_entity',
-        label: 'Filter Reset Entity (Optional)',
+        label: t('filter_reset_entity'),
         selector: getEntitySelector(['button', 'switch', 'input_button']),
       },
     ];
 
     const brevilleSchema = [
-      { name: 'breville_status_entity', label: 'Oven Status Entity (Optional)', selector: getEntitySelector('sensor') },
-      { name: 'target_temperature_entity', label: 'Target Temperature Entity (Optional)', selector: getEntitySelector(['sensor', 'number']) },
-      { name: 'door_entity', label: 'Door Sensor (Optional)', selector: getEntitySelector('binary_sensor') },
+      { name: 'breville_status_entity', label: t('breville_status_entity'), selector: getEntitySelector('sensor') },
+      { name: 'target_temperature_entity', label: t('target_temperature_entity'), selector: getEntitySelector(['sensor', 'number']) },
+      { name: 'door_entity', label: t('door_entity'), selector: getEntitySelector('binary_sensor') },
     ];
 
     const commonApplianceSchema = [
       {
         name: 'mode_entity',
-        label: 'Mode Entity (Optional)',
+        label: t('mode_entity'),
         selector: getEntitySelector(['sensor', 'select']),
       },
       {
         name: 'job_state_entity',
-        label: 'Job State Entity (Optional)',
+        label: t('job_state_entity'),
         selector: getEntitySelector(['sensor', 'select']),
       },
       {
         name: 'time_entity',
-        label: 'Time Entity (Optional)',
+        label: t('time_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'temperature_entity',
-        label: 'Temperature Entity (Optional)',
+        label: t('temperature_entity'),
         selector: getEntitySelector(['sensor', 'number']),
       },
     ];
@@ -158,17 +161,17 @@ export class ApplianceCardEditor extends LitElement {
     const microwaveSchema = [
       {
         name: 'fan_entity',
-        label: 'Fan Control Entity (Optional)',
+        label: t('fan_entity'),
         selector: getEntitySelector(['fan', 'number', 'select']),
       },
       {
         name: 'light_entity',
-        label: 'Light Control Entity (Optional)',
+        label: t('light_entity'),
         selector: getEntitySelector(['light', 'switch', 'select']),
       },
       {
         name: 'temperature_entity',
-        label: 'Temperature Entity (Optional)',
+        label: t('temperature_entity'),
         selector: getEntitySelector('sensor'),
       },
     ];
@@ -176,116 +179,116 @@ export class ApplianceCardEditor extends LitElement {
     const cooktopSchema = [
       {
         name: 'sabbath_mode_entity',
-        label: 'Sabbath Mode Entity (Optional)',
+        label: t('sabbath_mode_entity'),
         selector: getEntitySelector(['switch', 'binary_sensor']),
       },
       {
         name: 'burner_left_front_on_entity',
-        label: 'Left Front Burner On (Optional)',
+        label: t('burner_left_front_on_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_left_rear_on_entity',
-        label: 'Left Rear Burner On (Optional)',
+        label: t('burner_left_rear_on_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_center_rear_on_entity',
-        label: 'Center Rear Burner On (Optional)',
+        label: t('burner_center_rear_on_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_right_front_on_entity',
-        label: 'Right Front Burner On (Optional)',
+        label: t('burner_right_front_on_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_right_rear_on_entity',
-        label: 'Right Rear Burner On (Optional)',
+        label: t('burner_right_rear_on_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_left_front_power_entity',
-        label: 'Left Front Power % (Optional)',
+        label: t('burner_left_front_power_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'burner_left_rear_power_entity',
-        label: 'Left Rear Power % (Optional)',
+        label: t('burner_left_rear_power_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'burner_right_front_power_entity',
-        label: 'Right Front Power % (Optional)',
+        label: t('burner_right_front_power_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'burner_right_rear_power_entity',
-        label: 'Right Rear Power % (Optional)',
+        label: t('burner_right_rear_power_entity'),
         selector: getEntitySelector('sensor'),
       },
       {
         name: 'burner_left_front_sync_entity',
-        label: 'Left Front Synchronized (Optional)',
+        label: t('burner_left_front_sync_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_left_rear_sync_entity',
-        label: 'Left Rear Synchronized (Optional)',
+        label: t('burner_left_rear_sync_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_center_rear_sync_entity',
-        label: 'Center Rear Synchronized (Optional)',
+        label: t('burner_center_rear_sync_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_right_front_sync_entity',
-        label: 'Right Front Synchronized (Optional)',
+        label: t('burner_right_front_sync_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
       {
         name: 'burner_right_rear_sync_entity',
-        label: 'Right Rear Synchronized (Optional)',
+        label: t('burner_right_rear_sync_entity'),
         selector: getEntitySelector('binary_sensor'),
       },
     ];
 
     const coffeeMakerSchema = [
-      { name: 'alarm_code_entity', label: 'Alerts Entity (Optional)', selector: getEntitySelector(['sensor', 'binary_sensor']) },
+      { name: 'alarm_code_entity', label: t('alerts_entity'), selector: getEntitySelector(['sensor', 'binary_sensor']) },
     ];
 
     const footerSchema = [
-      { name: 'appliance_image', label: 'Appliance Image Path (Optional)', selector: { text: {} } },
-      { name: 'background_color', label: 'Background Color (Optional)', selector: { color_rgb: {} } },
+      { name: 'appliance_image', label: t('appliance_image'), selector: { text: {} } },
+      { name: 'background_color', label: t('background_color'), selector: { color_rgb: {} } },
       {
         name: 'time_mode',
-        label: 'Time Display Mode (Optional)',
+        label: t('time_mode'),
         selector: {
           select: {
             mode: 'dropdown',
             options: [
-              { value: 'countdown', label: 'Countdown (Time Remaining)' },
-              { value: 'elapsed', label: 'Elapsed (Count Up)' },
+              { value: 'countdown', label: t('time_mode_countdown') },
+              { value: 'elapsed', label: t('time_mode_elapsed') },
             ],
           },
         },
       },
       {
         name: 'stage_progress_entity',
-        label: 'Stage Progress Entity % (Optional)',
+        label: t('stage_progress_entity'),
         selector: getEntitySelector(['sensor', 'number']),
       },
-      { name: 'stages', label: 'Custom Stages (Optional List: [{ key, label, icon }])', selector: { object: {} } },
-      { name: 'stage_map', label: 'Custom Stage Mappings (Optional Object: { "sensor_state": "card_stage" })', selector: { object: {} } },
-      { name: 'mode_map', label: 'Custom Mode Mappings (Optional Object: { "sensor_state": "card_mode" })', selector: { object: {} } },
-      { name: 'time_template', label: 'Time Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'job_state_template', label: 'Job State Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'mode_template', label: 'Mode Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'temperature_template', label: 'Temperature Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'power_template', label: 'Power Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'alarm_code_template', label: 'Alarm Code Jinja Template (Optional)', selector: { template: {} } },
-      { name: 'stage_progress_template', label: 'Stage Progress Jinja Template (Optional)', selector: { template: {} } },
+      { name: 'stages', label: t('stages'), selector: { object: {} } },
+      { name: 'stage_map', label: t('stage_map'), selector: { object: {} } },
+      { name: 'mode_map', label: t('mode_map'), selector: { object: {} } },
+      { name: 'time_template', label: t('time_template'), selector: { template: {} } },
+      { name: 'job_state_template', label: t('job_state_template'), selector: { template: {} } },
+      { name: 'mode_template', label: t('mode_template'), selector: { template: {} } },
+      { name: 'temperature_template', label: t('temperature_template'), selector: { template: {} } },
+      { name: 'power_template', label: t('power_template'), selector: { template: {} } },
+      { name: 'alarm_code_template', label: t('alarm_code_template'), selector: { template: {} } },
+      { name: 'stage_progress_template', label: t('stage_progress_template'), selector: { template: {} } },
     ];
 
     let finalSchema: any[] = [...baseSchema];
