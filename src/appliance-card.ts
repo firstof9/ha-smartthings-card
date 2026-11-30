@@ -4,6 +4,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, ApplianceCardConfig } from './types';
 import { styles } from './styles/styles';
 import { formatCountdown, getFilterColor, getAsset } from './utils';
+import { localize } from './localize/localize';
 import { getAlarmIcon } from './icons/alarm-icons';
 import './editor';
 import { version } from '../package.json';
@@ -476,7 +477,7 @@ export class ApplianceCard extends LitElement {
               ${meaningfulStatus ? html`
                 <div class="breville-temperature">
                   <div class="breville-temp-box breville-current-temp">
-                    <span class="breville-temp-label">Current</span>
+                    <span class="breville-temp-label">${localize('status.current', this.hass)}</span>
                     <div class="temp-row breville-temp-row">
                       <div class="temp-bg">888</div>
                       <div class="temp-fg"><span>${currentTemp.digits}</span> <span class="temp-unit">${currentTemp.unit}</span></div>
@@ -484,7 +485,7 @@ export class ApplianceCard extends LitElement {
                   </div>
                   ${brevilleStatus !== 'idle' ? html`
                     <div class="breville-temp-box breville-target-temp">
-                      <span class="breville-temp-label">Target</span>
+                      <span class="breville-temp-label">${localize('status.target', this.hass)}</span>
                       <div class="temp-row breville-temp-row">
                         <div class="temp-bg">888</div>
                         <div class="temp-fg"><span>${targetTemp.digits}</span> <span class="temp-unit">${targetTemp.unit}</span></div>
@@ -535,7 +536,7 @@ export class ApplianceCard extends LitElement {
               ${isOffline
                 ? html`<div class="offline-indicator" role="status">
                     <ha-icon icon="mdi:lan-disconnect"></ha-icon>
-                    <span>Offline</span>
+                    <span>${localize('status.offline', this.hass)}</span>
                   </div>`
                 : (this.config.appliance_type === 'coffee_maker' || this.config.appliance_type === 'kettle' || this.config.appliance_type === 'custom') && !this.config.time_entity && !this.config.time_template
                   ? ''
@@ -935,7 +936,7 @@ export class ApplianceCard extends LitElement {
       `;
     }
 
-    let labelText = isActive ? (activeStage.name === 'autocook' || activeStage.icon === 'autocook' ? '' : this._getStageLabel(activeStage.name)) : 'Idle';
+    let labelText = isActive ? (activeStage.name === 'autocook' || activeStage.icon === 'autocook' ? '' : this._getStageLabel(activeStage.name)) : localize('status.idle', this.hass);
     if (appliance === 'coffee_maker') {
       // Show the integration's own status text (Ready, Off, Rinsing, Preparing milk,
       // Unavailable...) rather than a blanket "Idle" or a stage name, so one state is
@@ -945,7 +946,7 @@ export class ApplianceCard extends LitElement {
       const present = this._templateResults['job_state_template'] !== undefined || configured.some((id) => this.hass.states[id]);
       labelText = present
         ? currentMode.charAt(0).toUpperCase() + currentMode.slice(1)
-        : configured.length ? 'Not found' : 'Not configured';
+        : configured.length ? localize('status.not_found', this.hass) : localize('status.not_configured', this.hass);
     }
 
     // Centered single icon for microwave/oven
@@ -955,7 +956,7 @@ export class ApplianceCard extends LitElement {
           ?aria-current=${isActive ? 'step' : undefined}>
           <img class="job-icon" 
             src="${this._getAsset(appliance, iconName)}" 
-            alt="${isActive ? this._getStageLabel(activeStage.name) : labelText || 'Idle'}" />
+            alt="${isActive ? this._getStageLabel(activeStage.name) : labelText || localize('status.idle', this.hass)}" />
           ${labelText ? html`<div class="job-label">${labelText}</div>` : ''}
         </div>
       </div>
@@ -963,49 +964,9 @@ export class ApplianceCard extends LitElement {
   }
 
   private _getStageLabel(name: string): string {
-    const labels: Record<string, string> = {
-      conventional: 'Conventional',
-      bake: 'Bake',
-      bottom_heat: 'Bottom',
-      convection_bake: 'Convection',
-      convection_roast: 'Roast',
-      broil: 'Broil',
-      convection_broil: 'Broil',
-      steam_cook: 'Steam',
-      steam_bake: 'Steam',
-      steam_roast: 'Steam',
-      microwave_plus_grill: 'Grill',
-      microwave_plus_convection: 'Convection',
-      microwave_plus_hot_blast: 'HotBlast',
-      microwave_plus_hot_blast_2: 'HotBlast',
-      slim_middle: 'Slim',
-      slim_strong: 'Slim',
-      slow_cook: 'Slow',
-      proof: 'Proof',
-      dehydrate: 'Dehydrate',
-      strong_steam: 'Steam',
-      descale: 'Descale',
-      rinse: 'Rinse',
-      heating: 'Heating',
-      defrosting: 'Defrost',
-      warming: 'Warming',
-      others: 'Cooking',
-      microwave: 'Microwave',
-      autocook: 'Auto',
-      sensing: 'Sensing',
-      weight_sensing: 'Sensing',
-      wash: 'Wash',
-      spin: 'Spin',
-      dry: 'Dry',
-      cool: 'Cool',
-      convection: 'Convection',
-      grill: 'Grill',
-      steam: 'Steam',
-      hot_blast: 'Hot Blast',
-      cooking: 'Cooking',
-    };
-
-    if (labels[name]) return labels[name];
+    const key = `stages.${name}`;
+    const localized = localize(key, this.hass);
+    if (localized !== key) return localized;
 
     // Fallback: capitalize and remove underscores
     return name
@@ -1042,7 +1003,7 @@ export class ApplianceCard extends LitElement {
               <ha-icon
                 class="secondary-icon sabbath active"
                 icon="mdi:star-david"
-                data-tooltip="Sabbath Mode On"
+                data-tooltip="${localize('status.sabbath_mode_on', this.hass)}"
                 style="color: #9c27b0;"
               ></ha-icon>
             `
@@ -1055,7 +1016,7 @@ export class ApplianceCard extends LitElement {
               <img
                 class="secondary-icon wifi ${wifiState.state === 'on' ? 'active' : ''}"
                 src="${this._getAsset(appliance, wifiState.state === 'on' ? 'wifi-on.png' : 'wifi.png')}"
-                data-tooltip="Wi-Fi: ${wifiState.state === 'on' ? 'Connected' : 'Disconnected'}"
+                data-tooltip="${localize('status.wifi', this.hass, { state: localize(wifiState.state === 'on' ? 'status.connected' : 'status.disconnected', this.hass) })}"
               />
             `
           : ''}
@@ -1064,7 +1025,7 @@ export class ApplianceCard extends LitElement {
               <img
                 class="secondary-icon lock ${lockState.state === 'on' ? 'active' : ''}"
                 src="${this._getAsset(appliance, lockState.state === 'on' ? 'lock-on.png' : 'lock.png')}"
-                data-tooltip="Control Lock: ${lockState.state === 'on' ? 'Locked' : 'Unlocked'}"
+                data-tooltip="${localize('status.control_lock', this.hass, { state: localize(lockState.state === 'on' ? 'status.locked' : 'status.unlocked', this.hass) })}"
               />
             `
           : ''}
@@ -1166,7 +1127,7 @@ export class ApplianceCard extends LitElement {
                       </svg>
                       ${isSynced
                         ? html`
-                            <div class="burner-sync-badge" data-tooltip="Synchronized">
+                            <div class="burner-sync-badge" data-tooltip="${localize('status.synchronized', this.hass)}">
                               <ha-icon icon="mdi:link-variant"></ha-icon>
                             </div>
                           `
@@ -1234,7 +1195,7 @@ export class ApplianceCard extends LitElement {
                     (door) => html`
                       <div
                         class="door-overlay door-${door.position} ${door.isOpen ? 'open' : 'closed'}"
-                        data-tooltip="${door.label}: ${door.isOpen ? 'Open' : 'Closed'}"
+                        data-tooltip="${localize('status.door_status', this.hass, { label: door.label, state: localize(door.isOpen ? 'status.open' : 'status.closed', this.hass) })}"
                         role="img"
                         aria-label="${door.label}: ${door.isOpen ? 'Open' : 'Closed'}"
                       ></div>
@@ -1273,7 +1234,7 @@ export class ApplianceCard extends LitElement {
                 <div class="filter-status">
                   <div class="filter-label-row">
                     <span class="filter-label" style="color: ${this._getFilterColor(filterStatus.state)}">Water Filter</span>
-                    <button class="reset-btn-mini" @click=${this._resetFilter} data-tooltip="Reset Filter">
+                    <button class="reset-btn-mini" @click=${this._resetFilter} data-tooltip="${localize('status.reset_filter', this.hass)}">
                       <ha-icon icon="mdi:restart"></ha-icon>
                     </button>
                   </div>
