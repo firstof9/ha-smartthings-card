@@ -1128,41 +1128,46 @@ export const styles = css`
     color: var(--accent-color, #ff9800);
   }
 
-  /* Custom stages timeline */
+  /* Custom stages overlay (stacked like coffee_maker, showing the active stage) */
   .job-states.custom-stages {
     position: absolute;
-    left: 28%;
-    right: 4%;
-    top: 12%;
-    height: 46%;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 6px;
+    left: 56%;
+    top: 14%;
+    width: 40%;
+    height: 44%;
     z-index: 3;
     pointer-events: auto;
   }
 
   .custom-stage-step {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex: 1 1 0;
-    min-width: 0;
-    gap: 3px;
-    color: rgba(255, 255, 255, 0.35);
-    transition: color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    gap: 4px;
+    color: #e6e6e6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+
+  .job-states.custom-stages:not(:has(.custom-stage-step.active)) .custom-stage-step:first-child {
+    opacity: 0.55;
+    pointer-events: auto;
   }
 
   .custom-stage-step.done {
     color: var(--success-color, #4caf50);
-    opacity: 0.9;
   }
 
   .custom-stage-step.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
     color: var(--accent-color, #ff9800);
-    transform: scale(1.08);
+    transform: scale(1.06);
     filter: drop-shadow(0 0 6px rgba(255, 152, 0, 0.45));
   }
 
@@ -1173,24 +1178,23 @@ export const styles = css`
   }
 
   .custom-stage-icon ha-icon {
-    --mdc-icon-size: clamp(18px, 4.5vw, 26px);
+    --mdc-icon-size: clamp(24px, 6vw, 36px);
   }
 
   .custom-stage-label {
-    font-size: clamp(9px, 2vw, 11px);
+    font-size: clamp(10px, 2.6vw, 13px);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.2;
     text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
     max-width: 100%;
     color: inherit;
   }
 
   .custom-stage-progress {
-    width: 80%;
-    max-width: 56px;
+    width: 75%;
+    max-width: 96px;
     height: 4px;
     background: rgba(255, 255, 255, 0.18);
     border-radius: 2px;
